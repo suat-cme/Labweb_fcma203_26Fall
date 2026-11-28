@@ -137,7 +137,7 @@ jal 和 jalr 指令需要进行跳转，因此需要在 CPU 中 **添加** PC �
    * 顶层存在 5 个 wire 变量，名字为："pc"、"inst"、"read_data_1"、"read_data_2"、"imm"
    * 寄存器堆例化的实例名为 u_regfile，regfile 模块内必须包含名为 regs 的结构（32 × 32bit）
    * 数据 memory 例化的实例名为 u_dmem，dmem 模块内必须包含名为 sram 的结构（16K × 32bit）
-   * sram 读操作为组合逻辑、写操作在 clk 上升沿触发 （实验五中给出的 sram 模块已完成该功能）；
+   * sram 读操作为组合逻辑、写操作在 clk 上升沿触发 （实验五中给出的 sram 模块已完成该功能）
    * 除 clk 上升沿外无其他时钟沿触发状态更新 
   
 
