@@ -59,9 +59,9 @@
          wire [31:0] pc;             // 当前 PC
          reg  [31:0] IR;             // IR 输出的指令
          reg  [31:0] MDR;            // MDR 输出的数据
-         reg  [31:0] A;              // A stores read_data_1 of register
-         reg  [31:0] B;              // B stores read_data_2 of register
-         reg  [31:0] PCNext;         // PCNext stores pc+4
+         reg  [31:0] A;              // rs1 源操作数寄存器的输出
+         reg  [31:0] B;              // rs2 源操作数寄存器的输出
+         reg  [31:0] PCNext;         // 寄存 pc + 4
          reg  [31:0] ALUOut;
 
          wire [31:0] read_data_1;    // 寄存器堆读口 1
