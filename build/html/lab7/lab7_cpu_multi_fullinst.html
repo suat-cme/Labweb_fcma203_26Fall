@@ -57,14 +57,15 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">实验七 RV32I 全指令多周期 CPU 设计</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#cpu">1. 多周期 CPU 设计与仿真</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#id1">多周期 CPU 设计</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id2">多周期 CPU 仿真</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id2">多周期 CPU 仿真验证</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#cpu-fpga">2. CPU 的 FPGA 实现与应用</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id3">CPU 的 FPGA 实现与应用</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id3">CPU 的 FPGA 实现</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id4">CPU 用起来！</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#id4">3. 报告提交</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">3. 报告提交</a></li>
 </ul>
 </li>
 </ul>
@@ -122,8 +123,8 @@
 </a>
 </figure>
 <p>Top 模块的部分代码示例如下，请将其他部分补充完整。</p>
-<div class="literal-block-wrapper docutils container" id="id5">
-<div class="code-block-caption"><span class="caption-text">top 代码</span><a class="headerlink" href="#id5" title="链接到此段代码"></a></div>
+<div class="literal-block-wrapper docutils container" id="id6">
+<div class="code-block-caption"><span class="caption-text">top 代码</span><a class="headerlink" href="#id6" title="链接到此段代码"></a></div>
 <div class="highlight-v notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">module</span><span class="w"> </span><span class="n">multi_cycle_CPU_top</span><span class="w"> </span><span class="p">#(</span>
 <span class="linenos"> 2</span><span class="w">   </span><span class="k">parameter</span><span class="w"> </span><span class="n">AW</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">14</span>
 <span class="linenos"> 3</span><span class="p">)(</span>
@@ -158,10 +159,18 @@
 </div>
 </section>
 <section id="id2">
-<h3>多周期 CPU 仿真<a class="headerlink" href="#id2" title="链接到此标题。"></a></h3>
-<p>本次实验的 testbench 文件直接提供，<a class="reference download internal" download="" href="../_downloads/b78d6f2c1107c268544177c06346d4ad/tb_rv32i.sv"><code class="xref download docutils literal notranslate"><span class="pre">tb_rv32i.sv</span> <span class="pre">(点击下载)</span></code></a> 。</p>
-<p>与之前类似，testbench 中需要在测试前用系统函数 <code class="docutils literal notranslate"><span class="pre">$readmemh</span></code> 对指令寄存器 imem 和数据寄存器 dmem 进行初始化。为指令存储器 imem 和数据存储器 dmem 准备的初始化机器码文件提供如下，<a class="reference download internal" download="" href="../_downloads/a8c34571a05400c94c849ba5019fc4c6/imem.hex"><code class="xref download docutils literal notranslate"><span class="pre">imem.hex</span> <span class="pre">(点击下载)</span></code></a> 和 <a class="reference download internal" download="" href="../_downloads/5b1733df3147420d202bbbf03aaabaef/dmem.hex"><code class="xref download docutils literal notranslate"><span class="pre">dmem.hex</span> <span class="pre">(点击下载)</span></code></a>。请下载这两个 .hex 文件并以 simulation source 的途径添加到 project 中。</p>
-<p>本次多周期 CPU 验证的 golden 模型，采用 RISC-V 官方的软件模拟器 Spike 的结果。Spike 的运行结果事先打印在文件中 <a class="reference download internal" download="" href="../_downloads/f1dd633a2d611a8c83adc3884b48d4db/ref_trace.txt"><code class="xref download docutils literal notranslate"><span class="pre">ref_trace.txt</span> <span class="pre">(点击下载)</span></code></a>，由验证环境导入。验证环境在每条指令执行结束后，也就是下一条指令的 S0（取指）阶段比对 dut 和 ref 的结果。请下载这个 .txt 文件并以 simulation source 的途径添加到 project 中。</p>
+<h3>多周期 CPU 仿真验证<a class="headerlink" href="#id2" title="链接到此标题。"></a></h3>
+<p>与之前类似，本次实验的 testbench 文件直接提供。testbench 中需要在测试前用系统函数 <code class="docutils literal notranslate"><span class="pre">$readmemh</span></code> 对指令寄存器 imem 和数据寄存器 dmem 进行初始化。</p>
+<p>与之前不同的是，本次采用 RISC-V 官方的软件模拟器 <code class="docutils literal notranslate"><span class="pre">Spike</span></code> 的结果作为 CPU 验证的 golden 模型。Spike 的运行结果事先打印在 .txt 文件中，由验证环境导入。验证环境在每条指令执行结束后，也就是下一条指令的 S0（取指）阶段比对 dut 和 ref 的结果。</p>
+<p>请下载以下 4 个文件，并以 simulation source 的途径添加到 project 中。</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/b78d6f2c1107c268544177c06346d4ad/tb_rv32i.sv"><code class="xref download docutils literal notranslate"><span class="pre">tb_rv32i.sv</span> <span class="pre">(点击下载)</span></code></a> ：testbench 文件</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/a8c34571a05400c94c849ba5019fc4c6/imem.hex"><code class="xref download docutils literal notranslate"><span class="pre">imem.hex</span> <span class="pre">(点击下载)</span></code></a> ：须预读的指令机器码文件</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/5b1733df3147420d202bbbf03aaabaef/dmem.hex"><code class="xref download docutils literal notranslate"><span class="pre">dmem.hex</span> <span class="pre">(点击下载)</span></code></a> ：须预读的数据机器码文件</p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/f1dd633a2d611a8c83adc3884b48d4db/ref_trace.txt"><code class="xref download docutils literal notranslate"><span class="pre">ref_trace.txt</span> <span class="pre">(点击下载)</span></code></a> ：Spike 模拟器的运行结果</p></li>
+</ul>
+</div></blockquote>
 <div class="mytodo admonition">
 <p class="admonition-title">必做内容3：CPU testbench 仿真</p>
 <p>完成 Top 模块的测试。</p>
@@ -181,11 +190,17 @@
 <section id="cpu-fpga">
 <h2>2. CPU 的 FPGA 实现与应用<a class="headerlink" href="#cpu-fpga" title="链接到此标题。"></a></h2>
 <section id="id3">
-<h3>CPU 的 FPGA 实现与应用<a class="headerlink" href="#id3" title="链接到此标题。"></a></h3>
-</section>
+<h3>CPU 的 FPGA 实现<a class="headerlink" href="#id3" title="链接到此标题。"></a></h3>
+<p>经过不断扩充和打磨，一个具备基础指令集的 CPU 通过了指令级的测试，我们终于可以让它上板，成为真正的 <strong>硬件</strong> 处理器啦！</p>
+<p>不过，这个处理器目前还很 “封闭”，只能从 mem 中取指执行，缺少和外部世界直接交互的能力。真实的计算机系统通常会连接很多外设，例如键盘、鼠标、显示器、网卡、磁盘、定时器和串口等。</p>
+<p>于是，我们在上板前，先为我们设计的 CPU 增加一个非常经典的外设：UART 串口，帮助它和外界进行数据传输。UART 可以让处理器向外传输 (transmit) 字符信息，也可以进一步从外部接收 (receive) 输入信息。在裸机系统和嵌入式系统中，串口经常被用来输出调试信息，类似于软件中的 print。完成 UART 扩展后，我们的 CPU 就不再只是 “默默运行”，而是能够通过串口把运行结果打印出来。</p>
 </section>
 <section id="id4">
-<h2>3. 报告提交<a class="headerlink" href="#id4" title="链接到此标题。"></a></h2>
+<h3>CPU 用起来！<a class="headerlink" href="#id4" title="链接到此标题。"></a></h3>
+</section>
+</section>
+<section id="id5">
+<h2>3. 报告提交<a class="headerlink" href="#id5" title="链接到此标题。"></a></h2>
 <p>本次实验需要提交：</p>
 <blockquote>
 <div><ul class="simple">

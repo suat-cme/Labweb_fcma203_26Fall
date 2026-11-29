@@ -76,13 +76,19 @@
 
 
 
-多周期 CPU 仿真
+多周期 CPU 仿真验证
 -------------------------------
-本次实验的 testbench 文件直接提供，:download:`tb_rv32i.sv (点击下载) <tb_rv32i.sv>` 。
+与之前类似，本次实验的 testbench 文件直接提供。testbench 中需要在测试前用系统函数 ``$readmemh`` 对指令寄存器 imem 和数据寄存器 dmem 进行初始化。
 
-与之前类似，testbench 中需要在测试前用系统函数 ``$readmemh`` 对指令寄存器 imem 和数据寄存器 dmem 进行初始化。为指令存储器 imem 和数据存储器 dmem 准备的初始化机器码文件提供如下，:download:`imem.hex (点击下载) <imem.hex>` 和 :download:`dmem.hex (点击下载) <dmem.hex>`。请下载这两个 .hex 文件并以 simulation source 的途径添加到 project 中。
+与之前不同的是，本次采用 RISC-V 官方的软件模拟器 ``Spike`` 的结果作为 CPU 验证的 golden 模型。Spike 的运行结果事先打印在 .txt 文件中，由验证环境导入。验证环境在每条指令执行结束后，也就是下一条指令的 S0（取指）阶段比对 dut 和 ref 的结果。
 
-本次多周期 CPU 验证的 golden 模型，采用 RISC-V 官方的软件模拟器 Spike 的结果。Spike 的运行结果事先打印在文件中 :download:`ref_trace.txt (点击下载) <ref_trace.txt>`，由验证环境导入。验证环境在每条指令执行结束后，也就是下一条指令的 S0（取指）阶段比对 dut 和 ref 的结果。请下载这个 .txt 文件并以 simulation source 的途径添加到 project 中。
+请下载以下 4 个文件，并以 simulation source 的途径添加到 project 中。
+
+   * :download:`tb_rv32i.sv (点击下载) <tb_rv32i.sv>` ：testbench 文件
+   * :download:`imem.hex (点击下载) <imem.hex>` ：须预读的指令机器码文件
+   * :download:`dmem.hex (点击下载) <dmem.hex>` ：须预读的数据机器码文件
+   * :download:`ref_trace.txt (点击下载) <ref_trace.txt>` ：Spike 模拟器的运行结果
+
 
 
 .. admonition:: 必做内容3：CPU testbench 仿真
@@ -107,9 +113,18 @@
 
 2. CPU 的 FPGA 实现与应用
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CPU 的 FPGA 实现与应用
+CPU 的 FPGA 实现
 -------------------------------
+经过不断扩充和打磨，一个具备基础指令集的 CPU 通过了指令级的测试，我们终于可以让它上板，成为真正的 **硬件** 处理器啦！
 
+不过，这个处理器目前还很 “封闭”，只能从 mem 中取指执行，缺少和外部世界直接交互的能力。真实的计算机系统通常会连接很多外设，例如键盘、鼠标、显示器、网卡、磁盘、定时器和串口等。
+
+于是，我们在上板前，先为我们设计的 CPU 增加一个非常经典的外设：UART 串口，帮助它和外界进行数据传输。UART 可以让处理器向外传输 (transmit) 字符信息，也可以进一步从外部接收 (receive) 输入信息。在裸机系统和嵌入式系统中，串口经常被用来输出调试信息，类似于软件中的 print。完成 UART 扩展后，我们的 CPU 就不再只是 “默默运行”，而是能够通过串口把运行结果打印出来。
+
+
+
+CPU 用起来！
+-------------------------------
 
 
 3. 报告提交
