@@ -62,11 +62,12 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#cpu-fpga">2. CPU 的 FPGA 实现与应用</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#id3">存储器的板上实现</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id4">CPU 对外设的访问</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id5">CPU 用起来！</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id4">给 CPU 配上外设</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id5">上位机的控制</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id6">把你写的 CPU 用起来！</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#id6">3. 报告提交</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id7">3. 报告提交</a></li>
 </ul>
 </li>
 </ul>
@@ -124,8 +125,8 @@
 </a>
 </figure>
 <p>Top 模块的部分代码示例如下，请将其他部分补充完整。</p>
-<div class="literal-block-wrapper docutils container" id="id7">
-<div class="code-block-caption"><span class="caption-text">top 代码</span><a class="headerlink" href="#id7" title="链接到此段代码"></a></div>
+<div class="literal-block-wrapper docutils container" id="id8">
+<div class="code-block-caption"><span class="caption-text">top 代码</span><a class="headerlink" href="#id8" title="链接到此段代码"></a></div>
 <div class="highlight-v notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">module</span><span class="w"> </span><span class="n">multi_cycle_CPU_top</span><span class="w"> </span><span class="p">#(</span>
 <span class="linenos"> 2</span><span class="w">   </span><span class="k">parameter</span><span class="w"> </span><span class="n">AW</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">14</span>
 <span class="linenos"> 3</span><span class="p">)(</span>
@@ -198,13 +199,13 @@
 <a class="reference internal image-reference" href="../_images/sram_chip.png"><img alt="sram_chip" height="336" src="../_images/sram_chip.png" width="519" />
 </a>
 </figure>
-<p>为了实现仿真排错和上板实现两种设置之间的丝滑切换，需要将 CPU 中的与存储相连的 4 个信号引出 CPU 模块，以便和板载内存相连。并且添加一个参数 <code class="docutils literal notranslate"><span class="pre">EXTERNAL_MEM</span></code> 来表示是否使用外部存储，如代码示例。这个参数可以用来选择两路存储器的读出数据 RDATA 中的一路，进入 CPU 的其他模块。</p>
+<p>为了实现仿真排错和上板实现两种设置之间的丝滑切换，需要将 CPU 中的与存储相连的 4 个信号引出 CPU 模块，以便和板载内存相连。并且添加一个参数 <code class="docutils literal notranslate"><span class="pre">EXTERNAL_MEM</span></code> 来表示是否使用外部存储，如代码示例。这个参数可以用来选择两路存储器的读出数据 RDATA 中的一路，进入 CPU 的其他模块。这部分对 CPU 的模块改动请自行完成。</p>
 <figure class="align-center">
 <a class="reference internal image-reference" href="../_images/sram_external.png"><img alt="sram_external" height="1443" src="../_images/sram_external.png" width="2775" />
 </a>
 </figure>
-<div class="literal-block-wrapper docutils container" id="id8">
-<div class="code-block-caption"><span class="caption-text">top 代码</span><a class="headerlink" href="#id8" title="链接到此段代码"></a></div>
+<div class="literal-block-wrapper docutils container" id="id9">
+<div class="code-block-caption"><span class="caption-text">top 代码</span><a class="headerlink" href="#id9" title="链接到此段代码"></a></div>
 <div class="highlight-v notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">module</span><span class="w"> </span><span class="n">multi_cycle_CPU_top</span><span class="w"> </span><span class="p">#(</span>
 <span class="linenos"> 2</span><span class="w">   </span><span class="k">parameter</span><span class="w"> </span><span class="n">AW</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">14</span><span class="p">,</span>
 <span class="hll"><span class="linenos"> 3</span><span class="w">   </span><span class="k">parameter</span><span class="w"> </span><span class="n">EXTERNAL_MEM</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0</span>
@@ -225,9 +226,9 @@
 </div>
 </section>
 <section id="id4">
-<h3>CPU 对外设的访问<a class="headerlink" href="#id4" title="链接到此标题。"></a></h3>
+<h3>给 CPU 配上外设<a class="headerlink" href="#id4" title="链接到此标题。"></a></h3>
 <p>现在，处理器和存储器分别都有了各自的硬件实现，不过这个处理器目前还很 “封闭”，只能从存储器中取指执行，缺少和外部世界实时交互的能力。真实的计算机系统通常会连接很多外设，例如键盘、鼠标、显示器、网卡、磁盘、定时器和串口等。</p>
-<p>所以，接下来我们为 CPU 增加一个非常经典的外设：UART 串口，帮助它和外界进行数据传输。UART 可以让处理器向外传输 (transmit) 字符信息，也可以进一步从外部接收 (receive) 输入信息。在裸机系统和嵌入式系统中，串口经常被用来输出调试信息，类似于软件中的 print。完成 UART 扩展后，我们的 CPU 就不再只是 “默默运行”，而是能够通过串口把运行结果打印出来。</p>
+<p>所以，接下来我们为 CPU 增加一个非常经典的外设：UART 串口，帮助它和外界进行数据传输。UART 可以让处理器向外传输 (transmit) 字符信息，也可以进一步从外部接收 (receive) 输入信息。在裸机系统和嵌入式系统中，串口经常被用来输出调试信息，类似于软件中的 print。完成 UART 扩展后，我们的 CPU 就不再只是 “默默运行”，而是能够通过串口把运行结果打印出来。如果我们把 FPGA 实现的 CPU 通过串口和另一台计算机（比如我们台式主机或者笔记本电脑，此处我们叫它 “上位机”）连接起来，那么它们就可以进行通信啦！</p>
 <p>那么问题又来了，处理器是如何操控外设的呢？处理器本质上是在读写外设内部的寄存器。这些寄存器对外设的功能起到控制作用。 对于处理器来说，只要这些外设内部的寄存器被映射到了某个地址，处理器就可以通过 load 或 store 访存指令来访问它们，就像访问常规存储器一样。</p>
 <p>这就是 <strong>&quot;MMIO&quot;</strong> (Memory Mapped I/O，内存映射 I/O) 的核心思想：把外设寄存器映射到处理器的统一地址空间中，让处理器可以像访问内存一样访问外设。例如，我们可以约定地址空间如下：</p>
 <blockquote>
@@ -238,19 +239,89 @@
 </ul>
 </div></blockquote>
 <p>既然 UART 被编入了统一地址空间，那么当然也应该用 CPU 中引出的 4 个信号来控制读写。</p>
-</section>
-<section id="id5">
-<h3>CPU 用起来！<a class="headerlink" href="#id5" title="链接到此标题。"></a></h3>
-<p>要想使得，我们的台式主机 (或者笔记本电脑) 还要兼任</p>
 <figure class="align-center">
-<a class="reference internal image-reference" href="../_images/sram_external.png"><img alt="sram_external" height="1443" src="../_images/sram_external.png" width="2775" />
+<a class="reference internal image-reference" href="../_images/uart_sram.png"><img alt="uart_sram.png" height="230" src="../_images/uart_sram.png" width="538" />
 </a>
 </figure>
-<p><a class="reference download internal" download="" href="../_downloads/a3ee204705a4a61543427edd504e4160/cpu_fpga_platform.zip"><code class="xref download docutils literal notranslate"><span class="pre">cpu_fpga_platform.zip</span> <span class="pre">(点击下载)</span></code></a> ：板上系统代码包</p>
 </section>
+<section id="id5">
+<h3>上位机的控制<a class="headerlink" href="#id5" title="链接到此标题。"></a></h3>
+<p>如果要让上图中的 CPU 运行程序，程序代码需要在运行之前被放到板载内存中去，这个步骤由谁完成呢？由于上位机是具备操作系统的完备计算机系统，这个任务当然要交给它。</p>
+<p>实际上，上位机此时需要发挥很多大作用，包括下载程序到内存、从内存回读程序、调试 CPU等等。所以我们需要给上位机开辟一条路径，让它可以完成这些工作。如下图所示，增加了调试桥的功能，并且由于调试桥也需要访问内存，所以新增了总线仲裁的模块用来选择在某一个时刻是让 CPU 还是调试桥访问内存。</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../_images/fpga_top.png"><img alt="fpga_top.png" height="396" src="../_images/fpga_top.png" width="691" />
+</a>
+</figure>
+<p>放心，这里我们直接给出包含外设和控制路径的板上系统代码：<a class="reference download internal" download="" href="../_downloads/a3ee204705a4a61543427edd504e4160/cpu_fpga_platform.zip"><code class="xref download docutils literal notranslate"><span class="pre">cpu_fpga_platform.zip</span> <span class="pre">(点击下载)</span></code></a> ，各文件夹的内容如图所示。</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../_images/platform.png"><img alt="platform.png" height="221" src="../_images/platform.png" width="533" />
+</a>
+</figure>
+<p>请将压缩包解压，然后进行以下步骤：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>将文件夹 board_source 中所有 .v 文件添加到 vivado project 中作为 source files</p></li>
+<li><p>将 fpga_top 模块设置为顶层</p></li>
+<li><p>添加 constraints 文件夹中的约束文件</p></li>
+<li><p>进行综合、实现、生成 bitstream 文件</p></li>
+<li><p>连接 FPGA 板，将 bitstream 文件下载到板内</p></li>
+</ul>
+</div></blockquote>
 </section>
 <section id="id6">
-<h2>3. 报告提交<a class="headerlink" href="#id6" title="链接到此标题。"></a></h2>
+<h3>把你写的 CPU 用起来！<a class="headerlink" href="#id6" title="链接到此标题。"></a></h3>
+<p>CPU 的 UART 和上位机的串口已经连接。但是上位机有很多个串口，首先要确定的是CPU 连接到了上位机的哪个串口。这个可以通过查看 <strong>设备管理器</strong> 获知。如图所示的例子中，串口号为 “COM4”，你用的上位机中可能不一样，取决于你把数据线插进了哪一个 USB 插口。</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../_images/serialNo.png"><img alt="serialNo.png" height="358" src="../_images/serialNo.png" width="701" />
+</a>
+</figure>
+<p>CPU 的 UART 传出来的信息我们需要在上位机（台式机或笔记本）上进行监测，这里我们不另外安装软件，而是用 Windows Powershell 来实现。打开解压后的文件夹，右键选择 “在终端中打开”。</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../_images/windowpowershell.png"><img alt="windowpowershell.png" height="328" src="../_images/windowpowershell.png" width="388" />
+</a>
+</figure>
+<p>CPU 已经万事俱备，只欠程序。在 apps 文件夹中我们准备了两个小程序做演示之用。</p>
+<p>程序一： <code class="docutils literal notranslate"><span class="pre">哈气猫咪</span></code>:</p>
+<p>在打开的终端中键入以下命令 (注意替换实际的串口号) 并等待......</p>
+<p><code class="docutils literal notranslate"><span class="pre">powershell</span> <span class="pre">-ExecutionPolicy</span> <span class="pre">Bypass</span> <span class="pre">-File</span> <span class="pre">apps\hachimi\hachimi_host.ps1</span> <span class="pre">-Port</span> <span class="pre">COM4</span> <span class="pre">-Verify</span></code></p>
+<p>如果成功，终端中出现一只可爱的小猫咪，此时如果按动 FPGA 板上的键盘的任意键，生气的猫咪开始哈气。不过这只猫咪脾气尚可，很短时间它就会恢复可爱状态。</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../_images/耄耋.jpg"><img alt="耄耋.jpg" height="350" src="../_images/%E8%80%84%E8%80%8B.jpg" width="746" />
+</a>
+</figure>
+<p>这是一个简单的交互式程序，但它涵盖了处理器与外设交互的核心流程：轮询 UART 接收 → 处理 → 发送 UART 数据。它的工作流程如下：</p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p>处理器启动后，通过 UART 向外发送小猫图像的 ASCII 字符串；</p></li>
+<li><p>程序进入等待循环，不断检测 UART 接收寄存器是否有数据；</p></li>
+<li><p>当用户按下键盘上的任意按键时，这个按键字符被发送给 UART 接收寄存器；</p></li>
+<li><p>处理器接收了这个按键字符，向外发送的字符串切换到&quot;哈气&quot;模式；</p></li>
+<li><p>延时一段时间后，程序重新发送&quot;乖巧&quot;模式的字符串，回到等待状态。</p></li>
+</ol>
+</div></blockquote>
+<p>程序二： <code class="docutils literal notranslate"><span class="pre">2048</span> <span class="pre">游戏</span></code>:</p>
+<p>在打开的终端中键入以下命令 (注意替换实际的串口号) 并等待......</p>
+<p><code class="docutils literal notranslate"><span class="pre">ppowershell</span> <span class="pre">-ExecutionPolicy</span> <span class="pre">Bypass</span> <span class="pre">-File</span> <span class="pre">apps\game2048\game2048_host.ps1</span> <span class="pre">-Port</span> <span class="pre">COM4</span> <span class="pre">-Verify</span></code></p>
+<p>如果成功，终端中会提醒输入游戏的种子，此后便可以在终端上玩起来了。</p>
+<p>玩家通过上下左右滑动方块 (2=上、4=左、6=右、8=下、A=退出、B=重开)，将相同的数字合并，目标是组合出2048的值。</p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p>棋盘与初始数字：游戏在4×4的方格棋盘上进行，初始会随机生成两个数字方块。</p></li>
+<li><p>移动与合并：玩家每次可以选择上下左右一个方向滑动，所有方块会向该方向靠拢。相同数字的方块碰撞时会合并，合并后的数字为原数字之和（如2+2=4，4+4=8）。</p></li>
+<li><p>新增方块：每次有效移动后，系统会在空白格随机生成一个新方块。</p></li>
+<li><p>得分机制：每次合并的数字即为得分，分数累加。</p></li>
+<li><p>游戏结束条件：当棋盘被填满且没有可合并的相邻方块时，游戏结束。</p></li>
+</ol>
+</div></blockquote>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../_images/2048key.png"><img alt="2048key.png" height="302" src="../_images/2048key.png" width="343" />
+</a>
+</figure>
+</section>
+</section>
+<section id="id7">
+<h2>3. 报告提交<a class="headerlink" href="#id7" title="链接到此标题。"></a></h2>
+<p>恭喜伙伴们走完了处理器设计之旅：ALU -&gt; 7 条指令单周期 -&gt; 全指令单周期 -&gt; 全指令多周期处理器，并在 FPGA 上用你自己的处理器运行程序 —— 你已经构建了一台能够真正运行的计算机，尽管它还是婴幼级。</p>
 <p>本次实验需要提交：</p>
 <blockquote>
 <div><ul class="simple">
