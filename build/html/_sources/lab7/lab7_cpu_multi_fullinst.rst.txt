@@ -247,7 +247,7 @@ CPU 已经万事俱备，只欠程序。在 apps 文件夹中我们准备了两�
 
 在打开的终端中键入以下命令 (注意替换实际的串口号) 并等待......
 
-``ppowershell -ExecutionPolicy Bypass -File apps\game2048\game2048_host.ps1 -Port COM4 -Verify``
+``powershell -ExecutionPolicy Bypass -File apps\game2048\game2048_host.ps1 -Port COM4 -Verify``
 
 如果成功，终端中会提醒输入游戏的种子，此后便可以在终端上玩起来了。
 
